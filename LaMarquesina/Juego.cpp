@@ -2,6 +2,7 @@
 #include <QGraphicsTextItem>
 #include <QFont>
 #include <QMessageBox>
+#include <QPixmap>
 #include "Nivel1.h"
 #include "Nivel2.h"
 
@@ -33,7 +34,9 @@ void Juego::mostrarMenu() {
     nivel = nullptr;
     escena->clear();
     escena->setSceneRect(0, 0, ANCHO, ALTO);
-    escena->setBackgroundBrush(QColor(30, 30, 50));
+    QPixmap portada(":/imagenes/portada.jpg");
+    if (portada.isNull()) escena->setBackgroundBrush(QColor(30, 30, 50));
+    else escena->setBackgroundBrush(QBrush(portada));
     sonidos->detenerMusica();
     pantalla = 0;
 

@@ -5,6 +5,8 @@
 #include <QGraphicsView>
 #include <QGraphicsEllipseItem>
 #include <QGraphicsTextItem>
+#include <QGraphicsPixmapItem>
+#include <QPixmap>
 #include "Nivel.h"
 #include "Yuuko.h"
 #include "Obstaculos.h"
@@ -19,7 +21,7 @@ struct Plataforma {
 
 struct Bala {
     Proyectil*fisica;
-    QGraphicsEllipseItem* dibujo;
+    QGraphicsPixmapItem* dibujo;
     bool yuukoSalto;
     bool viva;
 
@@ -37,7 +39,17 @@ private:
     Yuuko*yuuko;
     QGraphicsRectItem* dibujoYuuko;
     Goyeneche* goyeneche;
-    QGraphicsRectItem* dibujoGoyeneche;
+    QGraphicsPixmapItem* dibujoGoyeneche;
+
+    QPixmap yuukoDer[4];
+    QPixmap yuukoIzq[4];
+    QPixmap imgGoyeneche;
+    QPixmap imgGoyenecheLanza;
+    QPixmap imgBala[3];
+    QPixmap imgLamina;
+    bool mirandoDerecha;
+    float tiempoAnimacion;
+    float tiempoLanzando;
 
     std::vector<Plataforma> plataformas;
     std::vector<Bala> balas;

@@ -3,6 +3,9 @@
 
 #include <QGraphicsScene>
 #include <QSet>
+#include <QPixmap>
+#include <QString>
+#include <stdexcept>
 #include "Sonidos.h"
 
 class Nivel {
@@ -26,6 +29,13 @@ public:
 
 protected:
     void sonar(Sonidos::Efecto e) { if (sonidos) sonidos->reproducir(e);}
+
+    QPixmap cargarImagen(QString ruta) {
+        QPixmap img(ruta);
+        if (img.isNull())
+            throw std::runtime_error("No se encontro una imagen en recursos.qrc");
+        return img;
+    }
 
 
 

@@ -4,6 +4,7 @@
 #include <QGraphicsView>
 #include <QGraphicsEllipseItem>
 #include <QGraphicsTextItem>
+#include <QPixmap>
 #include "Nivel.h"
 #include "Yuuko.h"
 #include "Obstaculos.h"
@@ -19,7 +20,7 @@ class Nivel2 : public Nivel {
 private:
     Yuuko* yuuko;
 QGraphicsRectItem* dibujoYuuko;
-    std::vector<QGraphicsEllipseItem*> bidones;
+    std::vector<QGraphicsRectItem*> bidones;
 std::vector<Bomba> bombas;
     Viga* temblor;
 
@@ -28,6 +29,9 @@ int recogidos;
 float esperaBomba;
     float esperaTemblor;
 QGraphicsTextItem* textoInfo;
+    QGraphicsRectItem* fondoTexto;
+    QPixmap yuukoArriba[3];
+    float tiempoAnimacion;
 
     void moverYuuko(float dt);
 void actualizarBombas(float dt);

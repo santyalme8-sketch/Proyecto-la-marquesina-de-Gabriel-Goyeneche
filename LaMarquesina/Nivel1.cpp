@@ -8,8 +8,8 @@
 
 const float GRAVEDAD = 1400;
 const float VEL_SALTO = 650;
-const float ANCHO_YUUKO = 32;
-const float ALTO_YUUKO = 48;
+const float ANCHO_YUUKO = 40;
+const float ALTO_YUUKO = 60;
 
 Nivel1::Nivel1(QGraphicsScene* escena, QSet<int>* teclas, Sonidos* sonidos, ConfigDificultad dificultad)
 : Nivel(escena, teclas, sonidos), dificultad(dificultad){
@@ -25,6 +25,9 @@ Nivel1::Nivel1(QGraphicsScene* escena, QSet<int>* teclas, Sonidos* sonidos, Conf
     tiempoMensaje = 0;
     barraTension = nullptr;
     textoInfo = nullptr;
+    mirandoDerecha = true;
+    tiempoAnimacion = 0;
+    tiempoLanzando = 0;
 
 }
 
@@ -42,12 +45,11 @@ void Nivel1::agregarPlataforma (float x, float y, float ancho, bool oscila) {
     p.ancho = ancho;
     p.viga = nullptr;
 
-    QColor color (110, 110, 120);
+    p.dibujo = escena->addRect( 0,0, ancho, 16, QPen(Qt::NoPen), QBrush(cargarImagen(":/imagenes/plataforma.png")));
     if (oscila){
-        color = QColor( 180, 120, 60);
         p.viga = new Viga(x, y, ancho, 80, 1.8f, 0.12f);
+        p.dibujo->setPen(QPen(QColor(255, 140, 0), 2));
     }
-    p.dibujo = escena->addRect( 0,0, ancho, 16, QPen(Qt::NoPen), QBrush(color));
     p.dibujo->setPos(x,y);
     plataformas.push_back(p);
 
@@ -55,7 +57,7 @@ void Nivel1::agregarPlataforma (float x, float y, float ancho, bool oscila) {
 }
 
 void Nivel1::construir(){
-    escena->setBackgroundBrush(QColor(122, 204, 250 ));
+    escena->setBackgroundBrush(QBrush(cargarImagen(":/imagenes/fondo1.jpg")));
     agregarPlataforma( 0, 680, ANCHO, false);
     agregarPlataforma(100, 560, 200, false);
     agregarPlataforma(450, 470, 180, true);
@@ -68,8 +70,8 @@ void Nivel1::construir(){
     float tx[5] = {190, 1090, 340, 140, 990};
     float ty[5] = {536, 406, 306, 186, 226};
     for (int i = 0; i < 5; i++) {
-        QGraphicsRectItem* t = escena->addRect(0, 0, 24, 24, QPen(Qt::black), QBrush(QColor(40, 200, 90)));
-        t->setPos(tx[i], ty[i]);
+        QGraphicsRectItem* t = escena->addRect(0, 0, 32, 32, QPen(Qt::NoPen), QBrush(cargarImagen(":/imagenes/tensor.png")));
+        t->setPos(tx[i], ty[i] - 8);
         tensores.push_back(t);
 
     }
@@ -78,24 +80,43 @@ void Nivel1::construir(){
     dibujoYuuko = escena->addRect(0,0, ANCHO_YUUKO, ALTO_YUUKO, QPen(Qt::NoPen), QBrush(QColor(225,150, 190)));
     dibujoYuuko->setZValue(10);
     goyeneche = new Goyeneche(616,40,450, dificultad);
-    dibujoGoyeneche = escena->addRect(0,0,48,48, QPen(Qt::NoPen), QBrush(QColor(90, 60, 40)));
-    dibujoGoyeneche->setPos(616,40);
 
-    escena->addRect(20,20,300,18, QPen(Qt::black));
+    yuukoDer[0] = cargarImagen(":/imagenes/yuuko_quieta_der.png");
+    yuukoDer[1] = cargarImagen(":/imagenes/yuuko_paso1_der.png");
+    yuukoDer[2] = cargarImagen(":/imagenes/yuuko_paso2_der.png");
+    yuukoDer[3] = cargarImagen(":/imagenes/yuuko_salto_der.png");
+    yuukoIzq[0] = cargarImagen(":/imagenes/yuuko_quieta_izq.png");
+    yuukoIzq[1] = cargarImagen(":/imagenes/yuuko_paso1_izq.png");
+    yuukoIzq[2] = cargarImagen(":/imagenes/yuuko_paso2_izq.png");
+    yuukoIzq[3] = cargarImagen(":/imagenes/yuuko_salto_izq.png");
+    dibujoYuuko->setBrush(QBrush(yuukoDer[0]));
+
+    imgGoyeneche = cargarImagen(":/imagenes/goyeneche.png");
+    imgGoyenecheLanza = cargarImagen(":/imagenes/goyeneche_lanza.png");
+    dibujoGoyeneche = escena->addPixmap(imgGoyeneche);
+    dibujoGoyeneche->setPos(616 - 16, 40 - 24);
+    dibujoGoyeneche->setZValue(5);
+
+    imgBala[0] = cargarImagen(":/imagenes/bala_directo.png");
+    imgBala[1] = cargarImagen(":/imagenes/bala_predictivo.png");
+    imgBala[2] = cargarImagen(":/imagenes/bala_aereo.png");
+    imgLamina = cargarImagen(":/imagenes/lamina.png");
+
+    QGraphicsRectItem* fondoTexto = escena->addRect(10, 10, 760, 90, QPen(Qt::NoPen), QBrush(QColor(0, 0, 0, 150)));
+    fondoTexto->setZValue(15);
+    QGraphicsRectItem* borde = escena->addRect(20,20,300,18, QPen(Qt::white));
+    borde->setZValue(16);
     barraTension = escena->addRect(20,20,0,18, QPen(Qt::NoPen), QBrush(Qt::red));
+    barraTension->setZValue(16);
     textoInfo = escena->addText("", QFont("Consolas", 12));
+    textoInfo->setDefaultTextColor(Qt::white);
     textoInfo->setPos(20,42);
     textoInfo->setZValue(20);
-
-    QPixmap imgYuuko(":/sprites/yuuko.png");
-    if (imgYuuko.isNull())
-        throw std::runtime_error("No se encontro el sprite");
-    dibujoYuuko->setBrush(QBrush(imgYuuko.scaled(ANCHO_YUUKO, ALTO_YUUKO, Qt::IgnoreAspectRatio,  Qt::SmoothTransformation)));
 
 }
 
 void Nivel1::teclaPresionada(int tecla) {
-    bool teclaSalto = tecla ==Qt::Key_W || tecla == Qt::Key_Space;
+    bool teclaSalto = tecla ==Qt::Key_W || tecla == Qt::Key_Space || tecla == Qt::Key_Up;
     if (teclaSalto && yuuko->getEnSuelo()){
         yuuko->setVelocidad(yuuko->getVx(), -VEL_SALTO);
         yuuko->setEnSuelo(false);
@@ -134,8 +155,10 @@ void Nivel1::actualizar(float dt) {
 void Nivel1::moverYuuko(float dt) {
     float vel = yuuko->getVelocidad() * yuuko->multiplicadorVelocidad();
     float vx= 0;
-    if (teclas->contains(Qt::Key_A)) vx = -vel;
-    if (teclas->contains(Qt::Key_D)) vx = vel;
+    if (teclas->contains(Qt::Key_A) || teclas->contains(Qt::Key_Left)) vx = -vel;
+    if (teclas->contains(Qt::Key_D) || teclas->contains(Qt::Key_Right)) vx = vel;
+    if (vx > 0) mirandoDerecha = true;
+    if (vx < 0) mirandoDerecha = false;
 
     float vy = yuuko->getVy() + GRAVEDAD *dt;
     yuuko->setVelocidad(vx, vy);
@@ -184,6 +207,18 @@ dibujoYuuko->setPos(yuuko->getX(), yuuko->getY());
 if (yuuko->aturdida()) dibujoYuuko->setPen(QPen(QColor(150, 150, 150), 3));
 else if (yuuko->enPanico()) dibujoYuuko->setPen(QPen(QColor(255, 40, 40), 3));
 else dibujoYuuko->setPen(QPen(Qt::NoPen));
+
+int cuadro = 0;
+if (yuuko->getEnSuelo() == false) {
+    cuadro = 3;
+} else if (vx != 0) {
+    tiempoAnimacion += dt;
+    if (tiempoAnimacion > 0.25f) tiempoAnimacion = 0;
+    if (tiempoAnimacion < 0.125f) cuadro = 1;
+    else cuadro = 2;
+}
+if (mirandoDerecha) dibujoYuuko->setBrush(QBrush(yuukoDer[cuadro]));
+else dibujoYuuko->setBrush(QBrush(yuukoIzq[cuadro]));
 }
 
 
@@ -192,7 +227,12 @@ else dibujoYuuko->setPen(QPen(Qt::NoPen));
 void Nivel1::actualizarGoyeneche(float dt){
 
     goyeneche->actualizar(dt);
-    dibujoGoyeneche->setPos(goyeneche->getX(), goyeneche->getY());
+    dibujoGoyeneche->setPos(goyeneche->getX() - 16, goyeneche->getY() - 24);
+
+    if (tiempoLanzando > 0) {
+        tiempoLanzando -= dt;
+        if (tiempoLanzando <= 0) dibujoGoyeneche->setPixmap(imgGoyeneche);
+    }
     LecturaYuuko lectura;
     lectura.x = yuuko->getX() + ANCHO_YUUKO / 2;
     lectura.y = yuuko->getY() + ALTO_YUUKO / 2;
@@ -207,13 +247,14 @@ void Nivel1::actualizarGoyeneche(float dt){
         b.yuukoSalto = false;
         b.viva = true;
 
-        QColor color =Qt::black; //directo
+        QPixmap img = imgBala[0];
+        if (d.tactica == Tactica::Predictivo) img = imgBala[1];
+        if (d.tactica == Tactica::Aereo) img = imgBala[2];
+        b.dibujo = escena->addPixmap(img);
+        b.dibujo->setOffset(-11, -11);
 
-        if (d.tactica == Tactica::Predictivo) color = QColor(162, 0, 245 ); //morado
-
-        if (d.tactica == Tactica::Aereo) color = QColor(245, 110, 0 ); //naranja
-
-        b.dibujo = escena->addEllipse(-8, -8, 16, 16, QPen(Qt::NoPen), QBrush(color));
+        dibujoGoyeneche->setPixmap(imgGoyenecheLanza);
+        tiempoLanzando = 0.4f;
 
         b.dibujo->setPos(d.x0, d.y0);
         balas.push_back(b);
@@ -254,7 +295,7 @@ void Nivel1::actualizarBalas(float dt){
             LaminaTecho l;
             float x = rand() % (int)(ANCHO - 60);
             l.fisica = new Lamina(x, -20, GRAVEDAD, 2.0f, 10);
-            l.dibujo = escena->addRect(0,0,60,10,  QPen(Qt::NoPen), QBrush(QColor( 170, 170, 180)));
+            l.dibujo = escena->addRect(0,0,60,10,  QPen(Qt::NoPen), QBrush(imgLamina));
             l.viva = true;
             laminas.push_back(l);
 
