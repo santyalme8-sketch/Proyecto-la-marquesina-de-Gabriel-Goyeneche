@@ -1,0 +1,27 @@
+<RCC>
+    <qresource prefix="/">
+        <file>imagenes/bala_aereo.png</file>
+        <file>imagenes/bala_directo.png</file>
+        <file>imagenes/bala_predictivo.png</file>
+        <file>imagenes/bidon.png</file>
+        <file>imagenes/fondo1.jpg</file>
+        <file>imagenes/fondo2.jpg</file>
+        <file>imagenes/goyeneche.png</file>
+        <file>imagenes/goyeneche_lanza.png</file>
+        <file>imagenes/lamina.png</file>
+        <file>imagenes/plataforma.png</file>
+        <file>imagenes/portada.jpg</file>
+        <file>imagenes/tensor.png</file>
+        <file>imagenes/yuuko_arriba_paso1.png</file>
+        <file>imagenes/yuuko_arriba_paso2.png</file>
+        <file>imagenes/yuuko_arriba_quieta.png</file>
+        <file>imagenes/yuuko_paso1_der.png</file>
+        <file>imagenes/yuuko_paso1_izq.png</file>
+        <file>imagenes/yuuko_paso2_der.png</file>
+        <file>imagenes/yuuko_paso2_izq.png</file>
+        <file>imagenes/yuuko_quieta_der.png</file>
+        <file>imagenes/yuuko_quieta_izq.png</file>
+        <file>imagenes/yuuko_salto_der.png</file>
+        <file>imagenes/yuuko_salto_izq.png</file>
+    </qresource>
+</RCC>
